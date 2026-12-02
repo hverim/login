@@ -5,6 +5,8 @@ import com.example.login.repository.MemberRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service       //스프링이 이 클래스를 "서비스"로 등록하고 관리해줌
 @Transactional //DB 작업 중 에러가 나면 전부 되돌림
 
@@ -44,5 +46,12 @@ public class MemberService {
         }
 
         return member;
+    }
+
+    /**
+     * 전체 회원 조회
+     */
+    public List<Member> findMembers() {
+        return memberRepository.findAll(); //JpaRepository가 기본으로 제공하는 메서드
     }
 }

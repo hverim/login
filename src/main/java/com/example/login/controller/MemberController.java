@@ -2,10 +2,13 @@ package com.example.login.controller;
 
 import com.example.login.domain.Member;
 import com.example.login.service.MemberService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+
+import java.util.List;
 
 @Controller
 public class MemberController {
@@ -44,5 +47,19 @@ public class MemberController {
         }
 
         return "redirect:/"; //가입 성공하면 홈으로
+    }
+
+    //회원 목록 (로그인한 사람만 볼 수 있음)
+    @GetMapping("/members")
+    public String list(Model model, HttpSession session) {
+
+        //세션에 로그인 정보가 없으면 = 로그인 안 한 사람 → 로그인 화면으로 보냄
+        if (session.getAttribute("loginMember") == null) {
+            return "redirect:/login";
+        }
+
+        List<Member> members = memberService.findMembers();
+        model.addAttribute("members", members);
+        return "members/memberList";
     }
 }
