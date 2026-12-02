@@ -33,4 +33,10 @@ public class LoginController {
             return "login/loginForm";
         }
     }
+    //로그아웃: 세션(메모장)을 통째로 버림
+    @PostMapping("/logout")
+    public String logout(HttpSession session) {
+        session.invalidate();
+        return "redirect:/";
+    }
 }
