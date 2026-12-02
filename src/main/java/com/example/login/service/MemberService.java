@@ -2,6 +2,7 @@ package com.example.login.service;
 
 import com.example.login.domain.Member;
 import com.example.login.repository.MemberRepository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,7 +13,7 @@ import java.util.List;
 
 public class MemberService {
     private final MemberRepository memberRepository;
-
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(); //비밀번호 암호화 도구
     //생성자 주입: 스프링이 MemberRepository를 알아서 넣어줌
     public MemberService(MemberRepository memberRepository) {
         this.memberRepository = memberRepository;
@@ -27,7 +28,8 @@ public class MemberService {
                 .ifPresent(m -> {
                     throw new IllegalStateException("이미 사용 중인 아이디입니다.");
                 });
-
+        //비밀번호를 암호화해서 저장 (평문 저장 X)
+        member.setPassword(passwordEncoder.encode(member.getPassword()));
         memberRepository.save(member);
         return member.getId();
     }
@@ -40,8 +42,8 @@ public class MemberService {
         Member member = memberRepository.findByLoginId(loginId)
                 .orElseThrow(() -> new IllegalStateException("아이디 또는 비밀번호가 틀렸습니다."));
 
-        //비밀번호 비교
-        if (!password.equals(member.getPassword())) {
+        //입력한 비밀번호와 암호화된 비밀번호가 맞는지 비교
+        if (!passwordEncoder.matches(password, member.getPassword())) {
             throw new IllegalStateException("아이디 또는 비밀번호가 틀렸습니다.");
         }
 
