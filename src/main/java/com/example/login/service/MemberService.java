@@ -29,4 +29,20 @@ public class MemberService {
         memberRepository.save(member);
         return member.getId();
     }
+
+    /**
+     * 로그인
+     */
+    public Member login(String loginId, String password) {
+        //아이디로 회원 찾기, 없으면 예외
+        Member member = memberRepository.findByLoginId(loginId)
+                .orElseThrow(() -> new IllegalStateException("아이디 또는 비밀번호가 틀렸습니다."));
+
+        //비밀번호 비교
+        if (!password.equals(member.getPassword())) {
+            throw new IllegalStateException("아이디 또는 비밀번호가 틀렸습니다.");
+        }
+
+        return member;
+    }
 }
