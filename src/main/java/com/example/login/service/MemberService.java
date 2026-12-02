@@ -1,0 +1,32 @@
+package com.example.login.service;
+
+import com.example.login.domain.Member;
+import com.example.login.repository.MemberRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service       //스프링이 이 클래스를 "서비스"로 등록하고 관리해줌
+@Transactional //DB 작업 중 에러가 나면 전부 되돌림
+
+public class MemberService {
+    private final MemberRepository memberRepository;
+
+    //생성자 주입: 스프링이 MemberRepository를 알아서 넣어줌
+    public MemberService(MemberRepository memberRepository) {
+        this.memberRepository = memberRepository;
+    }
+
+    /**
+     * 회원가입
+     */
+    public Long join(Member member) {
+        //같은 아이디가 이미 있으면 예외 발생
+        memberRepository.findByLoginId(member.getLoginId())
+                .ifPresent(m -> {
+                    throw new IllegalStateException("이미 사용 중인 아이디입니다.");
+                });
+
+        memberRepository.save(member);
+        return member.getId();
+    }
+}
